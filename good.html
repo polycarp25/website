@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiwimbi Kenya Staff Attendance Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f9f0;
+        }
+        
+        .header-glow {
+            box-shadow: 0 4px 20px rgba(34, 139, 34, 0.3);
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(34, 139, 34, 0.25);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(34, 139, 34, 0.15);
+        }
+        
+        .time-display {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        .lateness-flag {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .logo-spin {
+            transition: transform 0.5s ease;
+        }
+        
+        .logo-spin:hover {
+            transform: rotate(10deg) scale(1.05);
+        }
+        
+        .scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .scrollbar::-webkit-scrollbar-track {
+            background: #e0f2e0;
+            border-radius: 10px;
+        }
+        
+        .scrollbar::-webkit-scrollbar-thumb {
+            background: #228B22;
+            border-radius: 10px;
+        }
+        
+        .scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #1a6b1a;
+        }
+    </style>
+</head>
+<body class="bg-emerald-50 min-h-screen">
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-green-700 via-green-600 to-green-800 text-white header-glow">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo and Title -->
+                <div class="flex items-center space-x-4">
+                    <div class="logo-spin">
+                        <i class="fas fa-leaf text-4xl text-green-200"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-wide">KIWIMBI KENYA</h1>
+                        <p class="text-green-100 text-sm">Staff Attendance Tracking System</p>
+                    </div>
+                </div>
+                
+                <!-- Current Date and Time -->
+                <div class="text-right">
+                    <div class="time-display text-lg font-bold" id="current-time">00:00:00</div>
+                    <div class="text-green-100 text-sm" id="current-date">Loading date...</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <div class="bg-gradient-to-br from-green-600 to-green-800 text-white rounded-2xl shadow-xl p-8 mb-8 card-hover">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold mb-3">Staff Attendance Portal</h2>
+                <p class="text-green-100 text-lg mb-6">Record your check-in and check-out times with ease</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="bg-green-700 bg-opacity-50 rounded-lg p-3">
+                        <i class="fas fa-clock mr-2"></i> <strong>Teaching Assistants:</strong> 7:00 AM
+                    </div>
+                    <div class="bg-green-700 bg-opacity-50 rounded-lg p-3">
+                        <i class="fas fa-book mr-2"></i> <strong>Library/Redwood/Tailoring:</strong> 8:00 AM
+                    </div>
+                    <div class="bg-green-700 bg-opacity-50 rounded-lg p-3">
+                        <i class="fas fa-calendar-day mr-2"></i> <strong>Friday & Saturday:</strong> 8:00 AM
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Form -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 card-hover">
+            <h3 class="text-2xl font-bold text-green-800 mb-6 flex items-center">
+                <i class="fas fa-fingerprint mr-3 text-green-600"></i> Daily Attendance
+            </h3>
+            
+            <form id="attendance-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Staff Name -->
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2" for="staff-name">
+                            <i class="fas fa-user mr-2 text-green-600"></i> Staff Name
+                        </label>
+                        <input type="text" id="staff-name" required
+                               class="w-full px-4 py-3 border-2 border-green-200 rounded-lg focus:border-green-500 focus:outline-none transition-colors text-gray-700"
+                               placeholder="Enter your full name">
+                    </div>
+                    
+                    <!-- Staff Role -->
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2" for="staff-role">
+                            <i class="fas fa-briefcase mr-2 text-green-600"></i> Role
+                        </label>
+                        <select id="staff-role" required
+                                class="w-full px-4 py-3 border-2 border-green-200 rounded-lg focus:border-green-500 focus:outline-none transition-colors bg-white text-gray-700">
+                            <option value="" disabled selected>Select your role</option>
+                            <option value="Teaching Assistant">Teaching Assistant</option>
+                            <option value="Library Staff">Library Staff</option>
+                            <option value="Redwood">Redwood Department</option>
+                            <option value="Tailoring">Tailoring Department</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                    <button type="button" id="check-in-btn"
+                            class="flex-1 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-4 px-8 rounded-lg transition-all duration-300 btn-hover flex items-center justify-center">
+                        <i class="fas fa-sign-in-alt mr-3"></i> Check In
+                    </button>
+                    
+                    <button type="button" id="check-out-btn"
+                            class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-lg transition-all duration-300 btn-hover flex items-center justify-center">
+                        <i class="fas fa-sign-out-alt mr-3"></i> Check Out
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Attendance Records -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden card-hover">
+            <div class="p-6 border-b-2 border-green-100">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                    <h3 class="text-2xl font-bold text-green-800 mb-4 sm:mb-0">
+                        <i class="fas fa-list mr-3 text-green-600"></i> Today's Attendance
+                    </h3>
+                    <button id="export-btn"
+                            class="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300 btn-hover flex items-center">
+                        <i class="fas fa-file-export mr-2"></i> Export Data
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="overflow-x-auto scrollbar">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b-2 border-green-200">
+                                <th class="py-3 px-4 text-green-800 font-bold">Name</th>
+                                <th class="py-3 px-4 text-green-800 font-bold">Role</th>
+                                <th class="py-3 px-4 text-green-800 font-bold">Check In</th>
+                                <th class="py-3 px-4 text-green-800 font-bold">Check Out</th>
+                                <th class="py-3 px-4 text-green-800 font-bold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table-body">
+                            <!-- Table content will be populated by JavaScript -->
+                            <tr>
+                                <td colspan="5" class="py-8 text-center text-gray-500">
+                                    <i class="fas fa-calendar-alt text-4xl mb-3 text-green-300"></i>
+                                    <p>No attendance records for today yet.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-green-800 text-green-100 py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; <span id="current-year">2023</span> Kiwimbi Kenya. All rights reserved.</p>
+            <p class="text-green-200 text-sm mt-2">Staff Attendance Tracking System • Promoting Punctuality and Accountability</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize attendance records in localStorage
+        if (!localStorage.getItem('kiwimbiAttendance')) {
+            localStorage.setItem('kiwimbiAttendance', JSON.stringify([]));
+        }
+
+        // Current date and time
+        function updateDateTime() {
+            const now = new Date();
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', timeOptions);
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('current-year').textContent = now.getFullYear();
+        }
+
+        // Check if staff member is late
+        function isLate(role, checkInTime) {
+            const now = new Date(checkInTime);
+            const day = now.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const totalMinutes = hours * 60 + minutes;
+            
+            // Friday (5) and Saturday (6) - all staff by 8:00 AM
+            if (day === 5 || day === 6) {
+                return totalMinutes > 8 * 60; // After 8:00 AM
+            }
+            
+            // Monday to Thursday
+            if (day >= 1 && day <= 4) {
+                if (role === 'Teaching Assistant') {
+                    return totalMinutes > 7 * 60; // After 7:00 AM
+                } else {
+                    return totalMinutes > 8 * 60; // After 8:00 AM
+                }
+            }
+            
+            return false; // Not late
+        }
+
+        // Format time for display
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        // Format date for daily tracking
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US');
+        }
+
+        // Display attendance records
+        function displayAttendance() {
+            const attendanceRecords = JSON.parse(localStorage.getItem('kiwimbiAttendance'));
+            const today = new Date().toLocaleDateString('en-US');
+            const tableBody = document.getElementById('attendance-table-body');
+            
+            // Filter records for today
+            const todayRecords = attendanceRecords.filter(record => 
+                formatDate(record.checkIn) === today
+            );
+            
+            if (todayRecords.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-gray-500">
+                            <i class="fas fa-calendar-alt text-4xl mb-3 text-green-300"></i>
+                            <p>No attendance records for today yet.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = todayRecords.map(record => {
+                const isLateStatus = record.checkIn && isLate(record.role, record.checkIn);
+                const checkInTime = record.checkIn ? formatTime(record.checkIn) : '-';
+                const checkOutTime = record.checkOut ? formatTime(record.checkOut) : '-';
+                
+                let statusHtml = '<span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">On Time</span>';
+                if (isLateStatus && !record.checkOut) {
+                    statusHtml = '<span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 lateness-flag">Late</span>';
+                } else if (record.checkOut) {
+                    statusHtml = '<span class="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Completed</span>';
+                }
+                
+                return `
+                    <tr class="border-b border-green-100 hover:bg-green-50 transition-colors">
+                        <td class="py-4 px-4 font-medium text-gray-800">${record.name}</td>
+                        <td class="py-4 px-4 text-gray-600">${record.role}</td>
+                        <td class="py-4 px-4 text-gray-700">${checkInTime}</td>
+                        <td class="py-4 px-4 text-gray-700">${checkOutTime}</td>
+                        <td class="py-4 px-4">${statusHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Save attendance record
+        function saveAttendance(name, role, action) {
+            const attendanceRecords = JSON.parse(localStorage.getItem('kiwimbiAttendance'));
+            const now = new Date();
+            const today = now.toLocaleDateString('en-US');
+            
+            // Check if this staff member already has a record for today
+            let staffRecord = attendanceRecords.find(record => 
+                record.name === name && 
+                record.role === role && 
+                formatDate(record.checkIn) === today
+            );
+            
+            if (!staffRecord) {
+                staffRecord = {
+                    name: name,
+                    role: role,
+                    checkIn: null,
+                    checkOut: null
+                };
+                attendanceRecords.push(staffRecord);
+            }
+            
+            if (action === 'checkIn' && !staffRecord.checkIn) {
+                staffRecord.checkIn = now.toISOString();
+            } else if (action === 'checkOut' && !staffRecord.checkOut) {
+                staffRecord.checkOut = now.toISOString();
+            } else if (action === 'checkIn' && staffRecord.checkIn) {
+                alert('You have already checked in today!');
+                return false;
+            } else if (action === 'checkOut' && staffRecord.checkOut) {
+                alert('You have already checked out today!');
+                return false;
+            }
+            
+            localStorage.setItem('kiwimbiAttendance', JSON.stringify(attendanceRecords));
+            displayAttendance();
+            
+            // Show success message
+            const actionText = action === 'checkIn' ? 'checked in' : 'checked out';
+            alert(`${name} has successfully ${actionText} at ${formatTime(now.toISOString())}`);
+            
+            // Clear form
+            document.getElementById('staff-name').value = '';
+            document.getElementById('staff-role').value = '';
+            
+            return true;
+        }
+
+        // Export data to CSV
+        function exportData() {
+            const attendanceRecords = JSON.parse(localStorage.getItem('kiwimbiAttendance'));
+            if (attendanceRecords.length === 0) {
+                alert('No attendance records to export.');
+                return;
+            }
+            
+            // Create CSV content
+            let csvContent = "Name,Role,Check In,Check Out,Date,Status\n";
+            
+            attendanceRecords.forEach(record => {
+                const checkIn = record.checkIn ? formatTime(record.checkIn) : '';
+                const checkOut = record.checkOut ? formatTime(record.checkOut) : '';
+                const date = record.checkIn ? formatDate(record.checkIn) : '';
+                const status = record.checkIn && isLate(record.role, record.checkIn) && !record.checkOut ? 'Late' : 'On Time';
+                
+                csvContent += `"${record.name}","${record.role}","${checkIn}","${checkOut}","${date}","${status}"\n`;
+            });
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `kiwimbi_attendance_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update date and time every second
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            // Display existing attendance records
+            displayAttendance();
+            
+            // Check-in button
+            document.getElementById('check-in-btn').addEventListener('click', function() {
+                const name = document.getElementById('staff-name').value.trim();
+                const role = document.getElementById('staff-role').value;
+                
+                if (!name || !role) {
+                    alert('Please enter your name and select your role.');
+                    return;
+                }
+                
+                saveAttendance(name, role, 'checkIn');
+            });
+            
+            // Check-out button
+            document.getElementById('check-out-btn').addEventListener('click', function() {
+                const name = document.getElementById('staff-name').value.trim();
+                const role = document.getElementById('staff-role').value;
+                
+                if (!name || !role) {
+                    alert('Please enter your name and select your role.');
+                    return;
+                }
+                
+                saveAttendance(name, role, 'checkOut');
+            });
+            
+            // Export button
+            document.getElementById('export-btn').addEventListener('click', exportData);
+        });
+    </script>
+</body>
+</html>
